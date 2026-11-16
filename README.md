@@ -233,6 +233,97 @@ Look at what you now have working together in your project after coming back fro
 • useMemo & useCallback (caching values and stabilizing function memory addresses)
 • Custom Hooks (useToggle) (extracting reusable hook logic)
 
+# The 3 core tags of React Router
+
+
+The 3 Core Tags of React Router
+
+1. <BrowserRouter>: Wraps your entire app (usually in main.jsx) so React Router can listen to the browser's URL bar.
+2. <Routes>: Acts like a switch statement—it looks at the current URL and picks only one matching route to display.
+3. <Route>: Connects a specific URL path (like "/" or "/about") to a specific React component (element).
+
+Step 3: <Link> vs. HTML <a> Tag
+
+In regular HTML, we use <a href="/about">About</a>. In React, you should never use <a href="..."> for internal navigation because it forces the browser to do a full page reload, destroying all your React state (for example, if you toggled your Global System Theme to red, an <a> tag would reset it back to teal!).
+Instead, React Router gives us <Link to="...">, which changes the URL and swaps components instantly in memory without reloading the page.
+
+# Dynamic URLs
+
+
+Step 4: Dynamic URLs (useParams)
+
+Right now, your routes are fixed (/, /about). What if you want a dedicated details page for any project in your database—like /project/srv-01 or /project/srv-02—without writing a separate <Route> for every single ID?
+React Router uses a colon (:) in the path to create a dynamic URL variable:
+
+<Route path="/project/:projectId" element={<ProjectDetails />} />
+
+Inside <ProjectDetails />, you call the useParams() hook to read whatever ID is currently in the URL bar:
+
+import { useParams } from 'react-router-dom';
+
+const { projectId } = useParams(); // If URL is /project/srv-01, projectId is "srv-01"
+
+# use Navigate - Programmatic Navigation
+
+<Link> works great when a user clicks on text or an anchor. However, what if you need to redirect the user inside JavaScript code—for example, after submitting a form, saving settings, or clicking an action button?
+For that, React Router gives you the useNavigate() hook:
+
+import { useNavigate } from 'react-router-dom';
+
+const navigate = useNavigate();
+
+// Inside a button click or form submit handler:
+navigate('/'); // Redirects the user back to the home page!
+
+# [] -> JS
+
+[abc] -> if we add some thing like this in javascript, It will first check are there any thing associate with abc and then replace abc with actual one
+
+# The 3-State Rule for Every API Call
+
+Whenever you fetch data from an API in React, your UI is always in one of three states. Professional React apps track all three explicitly:
+1. data (projects): Starts empty ([]), then holds the server response once it arrives.
+2. isLoading: Starts as true while the network request is in flight so the user sees a spinner or loading message instead of a broken blank screen.
+3. error: Starts as null, and catches network failures or HTTP errors (like 404 or 500) so the app degrades gracefully instead of crashing.
+
+# Promises
+
+A ReadableStream is like a water pipe that delivers data in small chunks over the network rather than dumping the entire payload into your browser's memory all at once.
+
+How It Works in Your Screenshot
+
+Look closely at the two properties highlighted in your DevTools console:
+• status: 200, ok: true: The server answered the phone and sent back the envelope's headers (telling your browser "Success, here comes JSON data").
+• body: ReadableStream & bodyUsed: false: The actual payload (the 20 JSON products) is sitting at the entrance of a data pipe, waiting to be read. Because bodyUsed is false, nothing has drained that pipe yet.
+
+Why fetch() Uses a Stream Instead of Giving Raw Text Immediately
+
+1. Speed & Memory Efficiency: If an API returns a 50 MB JSON file or a video, the browser doesn't have to freeze while waiting for the entire file to finish downloading before handing you the Response object.
+2. Why await response.json() Is Needed: Calling response.json() turns on the faucet—it reads every chunk flowing through that ReadableStream, stitches the bytes together, and parses the text into a real JavaScript array. Once it finishes, bodyUsed flips to true (meaning the stream has been consumed and cannot be read a second time).
+
+Quick Mental Model
+
+• await fetch(url) → Opens the connection and hands you the unopened pipe (ReadableStream) along with the status code (200).
+• await response.json() → Drains the pipe from start to finish and hands you the usable JavaScript objects.
+
+# Mounting, Hydration and UnMounting
+
+
+1. Mounting (Born on the Screen)
+
+• What it is: Mounting is the moment a React component is created and inserted into the browser's actual webpage (the DOM) for the very first time.
+• Storefront Example: When a customer opens a product page, the Add to Cart button mounts onto the screen. At this exact moment, any initial setup code inside useEffect(() => { ... }, []) runs, such as fetching live stock availability or tracking a "Product Viewed" analytics event.
+
+2. Hydration (Waking Up the Page)
+
+• What it is: Hydration is the process where React attaches JavaScript event listeners and state to static HTML that was already generated by the server.
+• Storefront Example: To make your Next.js storefront load super fast for shoppers and search engines, the server sends a pre-built, non-interactive HTML snapshot of the page first. The customer immediately sees the product image, price, and Add to Cart button, even before JavaScript finishes loading. Once the JavaScript downloads in the background, React "hydrates" that static HTML—turning the frozen Add to Cart button into a live, clickable button that can update the shopping cart.
+
+3. Unmounting (Leaving the Screen)
+
+• What it is: Unmounting is the moment a component is completely removed from the browser's screen and destroyed.
+• Storefront Example: When a customer clicks on the checkout link or navigates back to the home page, the product page components unmount. During unmounting, React runs cleanup functions (the return () => { ... } inside useEffect) to stop background timers, cancel pending API requests, or remove scroll listeners so the browser doesn't slow down.
+
 
 
 

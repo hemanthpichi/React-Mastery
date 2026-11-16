@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useContext, useReducer, useMemo, useCallback } from 'react';
 import { WorkspaceContext } from '../context/WorkspaceContext';
 import { useToggle } from '../hooks/useToggle';
+import { Link } from 'react-router-dom';
 
 
 function buildReducer(currentBuilds, action) {
@@ -14,7 +15,7 @@ function buildReducer(currentBuilds, action) {
 }
 
 
-export default function ProjectCard({ name, version, isProduction }) {
+export default function ProjectCard({ id, name, version, isProduction }) {
   // Hook 1: Local State Snapshots
   const [isPinned, setIsPinned] = useState(false);
   const [isEditing, setEditing] = useState(false);
@@ -67,13 +68,19 @@ export default function ProjectCard({ name, version, isProduction }) {
   }
 
   return (
-    <div style={{ border: `1px solid ${config.color}`, padding: '15px', borderRadius: '6px', background: '#222' }}>
+    <div style={{ border: `1px solid ${config?.color || '#555'}`, padding: '15px', borderRadius: '6px', background: '#222' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <h3>Project Cluster: {name}</h3>
 
+        <Link to={`/project/${id}`} style={{ fontSize: '12px', color: config?.color || '#00adb5' }}>
+  Inspect Details ➡️
+</Link>
+
+
+
         <button
           onClick={() => setIsPinned(prev => !prev)}
-          style={{ background: isPinned ? config.color : 'transparent', color: '#fff', border: `1px solid ${config.color}`, padding: '4px 8px', cursor: 'pointer', borderRadius: '4px' }}
+          style={{ background: isPinned ? config?.color || '#555' : 'transparent', color: '#fff', border: `1px solid ${config?.color || '#555'}`, padding: '4px 8px', cursor: 'pointer', borderRadius: '4px' }}
         >
           {isPinned ? '📌 Pinned Core' : '📍 Pin Core'}
         </button>
@@ -87,7 +94,7 @@ export default function ProjectCard({ name, version, isProduction }) {
         {isEditing ? (
           <input type='text' value={inputName} onChange={handleInputBtn} style={{ padding: '4px', background: '#333', color: '#fff', border: '1px solid #555' }} />
         ) : (
-          <label style={{ fontSize: '14px' }}>Assigned To: <strong style={{ color: config.color }}>{inputName}</strong></label>
+          <label style={{ fontSize: '14px' }}>Assigned To: <strong style={{ color: config?.color || '#555' }}>{inputName}</strong></label>
         )}
 
         <button type='button' onClick={handleClickBtn} style={{ cursor: 'pointer', padding: '4px 8px' }}>

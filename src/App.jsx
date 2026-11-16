@@ -1,45 +1,98 @@
-import { useState } from 'react';
-import { WorkspaceContext } from './context/WorkspaceContext';
-import ProjectCard from './components/ProjectCard';
+import { useState, useEffect } from 'react';
+import { Routes, Route, Link } from 'react-router-dom';
 import DashboardSection from './components/DashboardSection';
+import ProjectCard from './components/ProjectCard';
+import AddProjectForm from './components/AddProjectForm';
+import About from './pages/About';
+import ProjectDetails from './pages/ProjectDetails';
 
 export default function App() {
-  const [accentColor, setAccentColor] = useState('#00adb5');
-  
-  const targetDatabase = [
-    { id: 'srv-01', title: "React Mastery Engine", version: "1.0.0", isProd: true },
-    { id: 'srv-02', title: "Telemetry Analytics Module", version: "0.4.2", isProd: false }
-  ];
+  // 1. Explicit 3-state API pattern (Data, Loading, Error)
+  const [projects, setProjects] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  const globalConfig = {
-    color: accentColor,
-    accessRole: "System Administrator"
-  };
+  // 2. Fetch live products from Fake Store API on mount
+  useEffect(() => {
+    async function loadProducts() {
+      try {
+        setIsLoading(true);
+        setError(null);
+
+        const response = await fetch('https://fakestoreapi.com/products');
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+
+        const rawProducts = await response.json();
+
+        const formattedProjects = rawProducts.map((item) => ({
+          id: `prod-${item.id}`,
+          title: item.title,
+          version: `$${item.price}`,
+          isProd: item.category === "men's clothing"
+        }));
+
+        setProjects(formattedProjects);
+      } catch (err) {
+        setError(err.message || 'Failed to fetch products from FakeStoreAPI.');
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    loadProducts();
+  }, []);
+
+
+  // 3. Handler for adding new items via your form
+  function handleAddProject(newProject) {
+    setProjects((prev) => [...prev, newProject]);
+  }
 
   return (
-    <WorkspaceContext.Provider value={globalConfig}>
-      <div style={{ padding: '30px', fontFamily: 'sans-serif', maxWidth: '600px', margin: '0 auto', color: '#fff', background: '#111', minHeight: '100vh' }}>
-        <h1>Workspace Control Console</h1>
-        <p>Active System Role: <strong style={{ color: accentColor }}>{globalConfig.accessRole}</strong></p>
-        
-        <button 
-          onClick={() => setAccentColor(prev => prev === '#00adb5' ? '#ff4444' : '#00adb5')}
-          style={{ padding: '8px 12px', cursor: 'pointer', marginBottom: '20px', background: accentColor, color: '#fff', border: 'none', borderRadius: '4px', fontWeight: 'bold' }}
-        >
-          🔄 Toggle Global System Theme
-        </button>
+    <div style={{ padding: '20px', fontFamily: 'sans-serif', background: '#121212', color: '#fff', minHeight: '100vh' }}>
+      <nav style={{ marginBottom: '20px', display: 'flex', gap: '15px', borderBottom: '1px solid #333', paddingBottom: '10px' }}>
+        <Link to="/" style={{ color: '#00adb5', textDecoration: 'none', fontWeight: 'bold' }}>Dashboard</Link>
+        <Link to="/about" style={{ color: '#00adb5', textDecoration: 'none', fontWeight: 'bold' }}>About</Link>
+      </nav>
 
-        <DashboardSection sectionTitle="Active Microservices Core">
-          {targetDatabase.map((project) => (
-            <ProjectCard 
-              key={project.id} 
-              name={project.title} 
-              version={project.version} 
-              isProduction={project.isProd} 
-            />
-          ))}
-        </DashboardSection>
-      </div>
-    </WorkspaceContext.Provider>
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <>
+              <AddProjectForm onAddProject={handleAddProject} />
+
+              {isLoading && (
+                <p style={{ color: '#00adb5' }}>⏳ Fetching live items from FakeStoreAPI...</p>
+              )}
+
+              {error && (
+                <p style={{ color: '#ff4444' }}>⚠️ Error: {error}</p>
+              )}
+
+              {!isLoading && !error && (
+                <DashboardSection sectionTitle="Live FakeStore Inventory">
+                  {projects.map((project) => (
+                    <ProjectCard
+                      key={project.id}
+                      id={project.id}
+                      name={project.title}
+                      version={project.version}
+                      isProduction={project.isProd}
+                    />
+                  ))}
+                </DashboardSection>
+
+              )}
+            </>
+          }
+        />
+        <Route path="/about" element={<About />} />
+        <Route path="/project/:projectId" element={<ProjectDetails />} />
+      </Routes>
+    </div>
   );
 }
